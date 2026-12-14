@@ -49,6 +49,19 @@ export class OpenAPIMarkdownGenerator {
   }
 
   /**
+   * Get the base server URL for a specific operation
+   */
+  private getOperationServerUrl(path: string, operation: OperationObject): string {
+    if ('servers' in operation && operation.servers && operation.servers.length > 0) {
+      return operation.servers[0].url.replace(/\/+$/, '');
+    }
+    if (this.serverUrl.includes('api.hiro.so') && path.includes('/faucets/')) {
+      return 'https://api.testnet.hiro.so';
+    }
+    return this.serverUrl.replace(/\/+$/, '');
+  }
+
+  /**
    * Generate markdown for a specific endpoint operation
    */
   public async generateEndpointMarkdown(
@@ -344,7 +357,7 @@ export class OpenAPIMarkdownGenerator {
       }
     }
 
-    const fullUrl = `${this.serverUrl}${examplePath}`;
+    const fullUrl = `${this.getOperationServerUrl(path, operation)}${examplePath}`;
 
     sections.push('```bash');
     sections.push(`curl -X ${method.toUpperCase()} "${fullUrl}"`);
